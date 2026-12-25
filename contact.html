@@ -17,8 +17,7 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="ギャラリーへ戻る">
-        <span class="brand-name" id="artistName">Atelier Sora</span>
-        <span class="brand-sub" id="artistSubtitle">Illustrator &amp; Background Artist</span>
+        <img class="brand-logo" id="brandLogo" src="assets/logo.png" alt="てがみ" />
       </a>
 
       <nav class="main-nav" aria-label="メインナビゲーション">
@@ -31,13 +30,28 @@
   <main>
     <!-- Contact Section -->
     <section class="section contact-section" id="contact">
+      <div class="container contact-heading">
+        <div class="contact-heading-inner">
+          <h1 class="section-title">Contact</h1>
+          <span class="contact-heading-sub">制作のご依頼・お問い合わせ</span>
+        </div>
+      </div>
       <div class="container contact-grid">
         <div class="contact-intro">
-          <p class="section-eyebrow">Inquiry</p>
-          <h1 class="section-title">Contact</h1>
-          <p class="contact-lead">
-            イラスト制作のご依頼・お見積りのご相談は、こちらのフォームまたはメールよりお気軽にお送りください。
-          </p>
+          <div class="contact-profile">
+            <img class="contact-avatar" src="assets/favicon.png" alt="てがみ" width="80" height="80" />
+            <div class="contact-profile-body">
+              <div class="contact-profile-head">
+                <span class="contact-profile-name" id="profileArtistName">てがみ</span>
+              </div>
+              <!-- ▼ プロフィール文（3行程度に編集してください） -->
+              <p class="contact-profile-bio">
+                イラストレーターの「てがみ」です。<br />
+                キャラクターイラストや一枚絵を中心に制作しております。<br />
+                個人様・法人様問わず、お気軽にご相談ください。
+              </p>
+            </div>
+          </div>
           <div class="direct-mail-box">
             <span class="direct-mail-label">直接のメール窓口</span>
             <a href="mailto:hello@example.com" class="direct-mail-link" id="directEmailLink">hello@example.com</a>
@@ -52,6 +66,8 @@
         </div>
 
         <form class="contact-form" id="contactForm" novalidate>
+          <!-- ▼ お問い合わせフォーム上部の案内文 -->
+          <p class="contact-form-lead">ご依頼・お見積り</p>
           <div class="form-row">
             <div class="form-field">
               <label for="senderName">お名前 / 貴社名 <span class="req">*</span></label>
@@ -74,9 +90,9 @@
               </select>
             </div>
             <div class="form-field">
-              <label for="budgetRange">ご予算目安</label>
-              <select id="budgetRange" name="budget">
-                <option value="未定・相談して決めたい">未定・相談して決めたい</option>
+              <label for="budgetRange">ご予算目安 <span class="req">*</span></label>
+              <select id="budgetRange" name="budget" required>
+                <option value="" selected disabled>選択してください</option>
                 <option value="〜3万円">〜3万円</option>
                 <option value="3万円〜8万円">3万円〜8万円</option>
                 <option value="8万円〜15万円">8万円〜15万円</option>
@@ -85,9 +101,19 @@
             </div>
           </div>
 
-          <div class="form-field">
-            <label for="desiredDeadline">ご希望納期（任意）</label>
-            <input type="text" id="desiredDeadline" name="deadline" placeholder="例：2027年2月末ごろ" />
+          <div class="form-row">
+            <div class="form-field">
+              <label for="desiredDeadline">ご希望納期 <span class="req">*</span></label>
+              <input type="text" id="desiredDeadline" name="deadline" placeholder="例：2027年2月末ごろ" required />
+            </div>
+            <div class="form-field">
+              <label for="portfolioPublish">実績公開の可否 <span class="req">*</span></label>
+              <select id="portfolioPublish" name="portfolioPublish" required>
+                <option value="" selected disabled>選択してください</option>
+                <option value="可">可</option>
+                <option value="不可">不可</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-field">
@@ -111,6 +137,11 @@
             </div>
           </div>
         </form>
+      </div>
+
+      <!-- ▼ 横幅が広いときだけ表示される隠しイラスト（assets/contact-secret.png を差し替えて使用） -->
+      <div class="contact-secret" aria-hidden="true">
+        <img src="assets/contact-secret.png" alt="" />
       </div>
     </section>
   </main>

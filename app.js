@@ -44,9 +44,13 @@
   // 初期設定の反映
   function applySiteConfig() {
     const artistNameEl = document.getElementById("artistName");
+    const brandLogoEl = document.getElementById("brandLogo");
+    const profileArtistNameEl = document.getElementById("profileArtistName");
     const footerNameEl = document.getElementById("footerName");
     if (config.artistName) {
       if (artistNameEl) artistNameEl.textContent = config.artistName;
+      if (brandLogoEl) brandLogoEl.alt = config.artistName;
+      if (profileArtistNameEl) profileArtistNameEl.textContent = config.artistName;
       if (footerNameEl) footerNameEl.textContent = config.artistName;
       const isContactPage = Boolean(contactForm && !masonryGrid);
       document.title = isContactPage
@@ -74,12 +78,23 @@
     if (Array.isArray(config.socialLinks) && socialContainer) {
       socialContainer.innerHTML = "";
       config.socialLinks.forEach((link) => {
+        const row = document.createElement("div");
+        row.className = "social-row";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "social-label";
+        labelSpan.textContent = `${link.label}:`;
+
         const a = document.createElement("a");
-        a.href = link.url;
+        const safeUrl = /^https?:\/\//i.test(String(link.url || "")) ? link.url : "#";
+        a.href = safeUrl;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.textContent = link.label;
-        socialContainer.appendChild(a);
+        a.textContent = link.text || link.url;
+
+        row.appendChild(labelSpan);
+        row.appendChild(a);
+        socialContainer.appendChild(row);
       });
     }
     if (config.showPrioritySimulator && simulatorBar) {
@@ -477,11 +492,13 @@
       const email = document.getElementById("senderEmail").value.trim();
       const type = document.getElementById("inquiryType").value;
       const budget = document.getElementById("budgetRange").value;
-      const deadline = document.getElementById("desiredDeadline").value.trim() || "未定";
+      const deadline = document.getElementById("desiredDeadline").value.trim();
+      const portfolioPublishEl = document.getElementById("portfolioPublish");
+      const portfolioPublish = portfolioPublishEl ? portfolioPublishEl.value : "";
       const message = document.getElementById("messageBody").value.trim();
 
-      if (!name || !email || !message) {
-        formError.textContent = "必須項目（お名前・メールアドレス・ご相談内容）をご入力ください。";
+      if (!name || !email || !budget || !deadline || !portfolioPublish || !message) {
+        formError.textContent = "必須項目（* マーク）をすべてご入力・ご選択ください。";
         formError.hidden = false;
         return;
       }
@@ -498,6 +515,7 @@
         `種別: ${type}`,
         `ご予算: ${budget}`,
         `希望納期: ${deadline}`,
+        `実績公開の可否: ${portfolioPublish}`,
         `内容:\n${message}`
       ].join("\n");
 
@@ -509,7 +527,7 @@
               "Content-Type": "application/json",
               Accept: "application/json"
             },
-            body: JSON.stringify({ name, email, type, budget, deadline, message })
+            body: JSON.stringify({ name, email, type, budget, deadline, portfolioPublish, message })
           });
           if (!res.ok) throw new Error("送信に失敗しました");
           showSuccess("お問い合わせを送信しました。2営業日以内に折り返しご連絡いたします。");
