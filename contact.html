@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Atelier Sora</title>
+  <meta name="description" content="イラストレーター Atelier Sora へのお問い合わせ・制作のご相談ページ。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="ギャラリーへ戻る">
+        <span class="brand-name" id="artistName">Atelier Sora</span>
+        <span class="brand-sub" id="artistSubtitle">Illustrator &amp; Background Artist</span>
+      </a>
+
+      <nav class="main-nav" aria-label="メインナビゲーション">
+        <a href="index.html" class="nav-link nav-cta">Works</a>
+        <a href="#top" class="nav-link is-active" aria-current="page">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Contact Section -->
+    <section class="section contact-section" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-intro">
+          <p class="section-eyebrow">Inquiry</p>
+          <h1 class="section-title">Contact</h1>
+          <p class="contact-lead">
+            イラスト制作のご依頼・お見積りのご相談は、こちらのフォームまたはメールよりお気軽にお送りください。
+          </p>
+          <div class="direct-mail-box">
+            <span class="direct-mail-label">直接のメール窓口</span>
+            <a href="mailto:hello@example.com" class="direct-mail-link" id="directEmailLink">hello@example.com</a>
+          </div>
+          <div class="direct-mail-box" id="socialBox">
+            <span class="direct-mail-label">SNS</span>
+            <div class="social-links" id="socialLinks"></div>
+          </div>
+          <p class="contact-hint">
+            ※ 納期やご予算がまだ確定していない段階でも、「こんな雰囲気の絵を頼みたい」といったご相談から歓迎しています。
+          </p>
+        </div>
+
+        <form class="contact-form" id="contactForm" novalidate>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="senderName">お名前 / 貴社名 <span class="req">*</span></label>
+              <input type="text" id="senderName" name="name" placeholder="例：山田 花子 / 株式会社〇〇" required />
+            </div>
+            <div class="form-field">
+              <label for="senderEmail">メールアドレス <span class="req">*</span></label>
+              <input type="email" id="senderEmail" name="email" placeholder="example@mail.com" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="inquiryType">ご依頼種別</label>
+              <select id="inquiryType" name="type">
+                <option value="商業イラスト（装画・MV・広告など）">商業イラスト（装画・MV・広告など）</option>
+                <option value="キャラクターデザイン・立ち絵">キャラクターデザイン・立ち絵</option>
+                <option value="個人観賞用・アイコン・ヘッダー">個人観賞用・アイコン・ヘッダー</option>
+                <option value="その他のお問い合わせ">その他のお問い合わせ</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="budgetRange">ご予算目安</label>
+              <select id="budgetRange" name="budget">
+                <option value="未定・相談して決めたい">未定・相談して決めたい</option>
+                <option value="〜3万円">〜3万円</option>
+                <option value="3万円〜8万円">3万円〜8万円</option>
+                <option value="8万円〜15万円">8万円〜15万円</option>
+                <option value="15万円以上">15万円以上</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="desiredDeadline">ご希望納期（任意）</label>
+            <input type="text" id="desiredDeadline" name="deadline" placeholder="例：2027年2月末ごろ" />
+          </div>
+
+          <div class="form-field">
+            <label for="messageBody">ご相談内容 <span class="req">*</span></label>
+            <textarea id="messageBody" name="message" rows="5" placeholder="制作枚数、サイズ感、用途（Web公開・印刷物など）、ご希望のテイスト等をご記入ください。" required></textarea>
+          </div>
+
+          <div class="form-footer">
+            <p class="form-error" id="formError" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">
+              内容を送信する
+            </button>
+          </div>
+
+          <div class="form-success" id="formSuccess" hidden>
+            <h3>お問い合わせありがとうございます（試作品プレビュー）</h3>
+            <p id="formSuccessText"></p>
+            <div class="form-success-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="copyInquiryBtn">入力内容をコピー</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="resetFormBtn">別の内容を送る</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="copyright">&copy; <span id="footerYear">2026</span> <span id="footerName">Atelier Sora</span>. All Rights Reserved.</p>
+      <p class="footer-note">無断転載・AI学習への利用はご遠慮ください。</p>
+    </div>
+  </footer>
+
+  <script src="works.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

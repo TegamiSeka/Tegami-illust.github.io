@@ -1,18 +1,17 @@
 /**
- * Pinterest風（最短列優先）メーソンリー＋優先度ソート
+ * Pinterest風（最短列優先）メーソンリー＋優先度ソート＋ページ内展開キャプション
  * ---------------------------------------------------------
  * 1. priority（優先度）の高い順に作品を並べ替えます
- * 2. 画面幅に応じた列数（1〜4列）を決め、
- *    常に「現在いちばん高さが低い列」の上部に次の作品を配置します
- * 3. これにより、優先度が高い作品ほど上部に集まりつつ、
- *    縦横比が違うイラストも隙間なく自動で敷き詰められます
+ * 2. 画面幅に応じて列数を決め、常に「いちばん低い列」へ配置します
+ * 3. 作品をクリックするとその場で複数列分の幅に拡大し、
+ *    右側にキャプションを表示して周囲の画像を自動でずらします
  */
 
 (function () {
   const config = window.SITE_CONFIG || {};
   const initialWorks = Array.isArray(window.WORKS_DATA) ? window.WORKS_DATA : [];
 
-  // 状態管理（試作品で優先度をテスト変更できるようコピーを保持）
+  // 状態管理
   let works = initialWorks.map((item, idx) => ({
     ...item,
     _initialIndex: idx
@@ -20,33 +19,19 @@
   let activeCategory = "All";
   let showPriorityTools = false;
   let currentFilteredWorks = [];
-  let currentLightboxIndex = -1;
+  let expandedWorkId = null;
+  let cardMap = new Map();
   let lastInquiryText = "";
 
   // DOM 要素
   const masonryGrid = document.getElementById("masonryGrid");
+  const worksToolbar = document.getElementById("worksToolbar");
   const filterPills = document.getElementById("filterPills");
   const worksCount = document.getElementById("worksCount");
   const simulatorBar = document.getElementById("simulatorBar");
   const togglePriorityBadgeBtn = document.getElementById("togglePriorityBadgeBtn");
   const randomizePriorityBtn = document.getElementById("randomizePriorityBtn");
   const resetPriorityBtn = document.getElementById("resetPriorityBtn");
-
-  // Lightbox DOM
-  const lightbox = document.getElementById("lightbox");
-  const lightboxBackdrop = document.getElementById("lightboxBackdrop");
-  const lightboxClose = document.getElementById("lightboxClose");
-  const lightboxPrev = document.getElementById("lightboxPrev");
-  const lightboxNext = document.getElementById("lightboxNext");
-  const lightboxImg = document.getElementById("lightboxImg");
-  const lightboxCategory = document.getElementById("lightboxCategory");
-  const lightboxTitle = document.getElementById("lightboxTitle");
-  const lightboxDesc = document.getElementById("lightboxDesc");
-  const lightboxYear = document.getElementById("lightboxYear");
-  const lightboxTools = document.getElementById("lightboxTools");
-  const lightboxClientRow = document.getElementById("lightboxClientRow");
-  const lightboxClient = document.getElementById("lightboxClient");
-  const lightboxPriority = document.getElementById("lightboxPriority");
 
   // Contact DOM
   const contactForm = document.getElementById("contactForm");
@@ -58,28 +43,35 @@
 
   // 初期設定の反映
   function applySiteConfig() {
+    const artistNameEl = document.getElementById("artistName");
+    const footerNameEl = document.getElementById("footerName");
     if (config.artistName) {
-      document.getElementById("artistName").textContent = config.artistName;
-      document.getElementById("footerName").textContent = config.artistName;
-      document.title = `${config.artistName} — Illustrator Portfolio`;
+      if (artistNameEl) artistNameEl.textContent = config.artistName;
+      if (footerNameEl) footerNameEl.textContent = config.artistName;
+      const isContactPage = Boolean(contactForm && !masonryGrid);
+      document.title = isContactPage
+        ? `Contact — ${config.artistName}`
+        : `${config.artistName} — Illustrator Portfolio`;
     }
     if (config.artistSubtitle) {
-      document.getElementById("artistSubtitle").textContent = config.artistSubtitle;
+      const subtitleEl = document.getElementById("artistSubtitle");
+      if (subtitleEl) subtitleEl.textContent = config.artistSubtitle;
     }
-    if (config.statusText) {
-      document.getElementById("statusText").textContent = config.statusText;
+    const statusTextEl = document.getElementById("statusText");
+    if (config.statusText && statusTextEl) {
+      statusTextEl.textContent = config.statusText;
     }
     const statusPill = document.getElementById("statusPill");
-    if (config.statusAvailable === false) {
+    if (statusPill && config.statusAvailable === false) {
       statusPill.classList.add("is-closed");
     }
-    if (config.email) {
-      const mailLink = document.getElementById("directEmailLink");
+    const mailLink = document.getElementById("directEmailLink");
+    if (config.email && mailLink) {
       mailLink.href = `mailto:${config.email}`;
       mailLink.textContent = config.email;
     }
-    if (Array.isArray(config.socialLinks)) {
-      const socialContainer = document.getElementById("socialLinks");
+    const socialContainer = document.getElementById("socialLinks");
+    if (Array.isArray(config.socialLinks) && socialContainer) {
       socialContainer.innerHTML = "";
       config.socialLinks.forEach((link) => {
         const a = document.createElement("a");
@@ -93,11 +85,19 @@
     if (config.showPrioritySimulator && simulatorBar) {
       simulatorBar.hidden = false;
     }
-    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    const footerYearEl = document.getElementById("footerYear");
+    if (footerYearEl) {
+      footerYearEl.textContent = new Date().getFullYear();
+    }
   }
 
-  // カテゴリ一覧を生成
+  // カテゴリ一覧を生成（showCategoryTabs: true のときに表示）
   function renderFilters() {
+    if (!filterPills) return;
+    if (worksToolbar) {
+      worksToolbar.hidden = !config.showCategoryTabs;
+    }
+
     const categories = ["All", ...new Set(works.map((w) => w.category).filter(Boolean))];
     filterPills.innerHTML = "";
 
@@ -111,6 +111,7 @@
 
       btn.addEventListener("click", () => {
         activeCategory = cat;
+        expandedWorkId = null;
         renderFilters();
         renderWorks();
       });
@@ -119,7 +120,19 @@
     });
   }
 
-  // 優先度でソートした作品リストを取得
+  // 画像パスからファイル名（拡張子なし）を取得して title にする
+  function getFilenameTitle(work) {
+    const src = String((work && work.src) || "");
+    if (!src) return String((work && work.title) || "");
+    const rawName = src.split(/[\\/]/).pop() || src;
+    try {
+      return decodeURIComponent(rawName).replace(/\.[^/.]+$/, "");
+    } catch {
+      return rawName.replace(/\.[^/.]+$/, "");
+    }
+  }
+
+  // 優先度（priority 数値が大きい順＝更新日時が新しい順）でソートした作品リストを取得
   function getSortedFilteredWorks() {
     const filtered =
       activeCategory === "All"
@@ -129,108 +142,216 @@
     return [...filtered].sort((a, b) => {
       const pDiff = (Number(b.priority) || 0) - (Number(a.priority) || 0);
       if (pDiff !== 0) return pDiff;
-      const yDiff = Number(b.year || 0) - Number(a.year || 0);
-      if (yDiff !== 0) return yDiff;
       return a._initialIndex - b._initialIndex;
     });
   }
 
-  // 画面幅から列数と余白を計算
+  // 画面幅から列数と余白を動的に計算
   function getGridMetrics(containerWidth) {
-    let columns = 4;
-    let gap = 22;
-
-    if (containerWidth < 560) {
-      columns = 1;
-      gap = 16;
-    } else if (containerWidth < 860) {
-      columns = 2;
-      gap = 18;
-    } else if (containerWidth < 1160) {
-      columns = 3;
-      gap = 20;
+    if (containerWidth < 500) {
+      return { columns: 1, gap: 11, colWidth: containerWidth };
     }
+
+    const gap = containerWidth >= 1200 ? 14 : 13;
+    const targetColWidth = 330;
+    const columns = Math.max(
+      2,
+      Math.floor((containerWidth + gap) / (targetColWidth + gap))
+    );
 
     const colWidth = (containerWidth - gap * (columns - 1)) / columns;
     return { columns, gap, colWidth };
   }
 
-  // カードDOMを作成し、メーソンリー座標を計算して配置
-  function renderWorks() {
-    currentFilteredWorks = getSortedFilteredWorks();
-    worksCount.textContent = `${currentFilteredWorks.length} works`;
-    masonryGrid.innerHTML = "";
+  // カードの中身を構築（通常表示 / 展開表示を切り替え）
+  function populateCard(card, work, index) {
+    const isExpanded = work.id === expandedWorkId;
+    const displayTitle = getFilenameTitle(work);
+    const displayPriority = Number(work.priority) || 0;
+    card.className = "art-card" + (isExpanded ? " is-expanded" : "");
+    card.dataset.id = work.id;
+    card.innerHTML = "";
 
-    const fragment = document.createDocumentFragment();
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "art-trigger";
+    trigger.setAttribute(
+      "aria-label",
+      isExpanded ? `${displayTitle} を閉じる` : `${displayTitle} を拡大表示`
+    );
+    trigger.setAttribute("aria-expanded", String(isExpanded));
+    trigger.addEventListener("click", () => toggleExpand(work.id));
 
-    currentFilteredWorks.forEach((work, index) => {
-      const card = document.createElement("article");
-      card.className = "art-card";
-      card.dataset.id = work.id;
+    const img = document.createElement("img");
+    img.className = "art-image";
+    img.alt = displayTitle;
+    const hasPresetSize = Boolean(work.width && work.height);
+    img.loading = !hasPresetSize || index < 6 ? "eager" : "lazy";
+    if (hasPresetSize) {
+      img.width = work.width;
+      img.height = work.height;
+      img.style.aspectRatio = `${work.width} / ${work.height}`;
+    }
 
-      const trigger = document.createElement("button");
-      trigger.type = "button";
-      trigger.className = "art-trigger";
-      trigger.setAttribute("aria-label", `${work.title} を拡大表示`);
-      trigger.addEventListener("click", () => openLightbox(index));
-
-      const img = document.createElement("img");
-      img.className = "art-image";
-      img.src = work.src;
-      img.alt = work.title;
-      img.loading = index < 6 ? "eager" : "lazy";
-      if (work.width && work.height) {
-        img.width = work.width;
-        img.height = work.height;
-      }
-
-      // 画像サイズが未指定の新しい作品でも読み込み完了後に自動再配置
-      img.addEventListener("load", () => {
+    const handleImageReady = () => {
+      if (img.naturalWidth && img.naturalHeight) {
         if (!work.width || !work.height) {
           work.width = img.naturalWidth;
           work.height = img.naturalHeight;
+          img.style.aspectRatio = `${work.width} / ${work.height}`;
         }
         scheduleLayout();
-      });
+      }
+    };
 
-      const overlay = document.createElement("div");
-      overlay.className = "art-overlay";
-      overlay.innerHTML = `
-        <span class="art-overlay-cat">${escapeHtml(work.category || "")}</span>
-        <span class="art-overlay-title">${escapeHtml(work.title || "")}</span>
-      `;
+    img.addEventListener("load", handleImageReady);
+    img.addEventListener("error", () => {
+      card.classList.add("is-broken");
+      const errBox = document.createElement("div");
+      errBox.className = "art-error-box";
+      errBox.textContent = `画像を読み込めません: ${work.src}`;
+      trigger.appendChild(errBox);
+      scheduleLayout();
+    });
 
-      trigger.appendChild(img);
-      trigger.appendChild(overlay);
-      card.appendChild(trigger);
+    img.src = work.src;
+    if (img.complete && img.naturalWidth > 0) {
+      handleImageReady();
+    }
 
-      // 試作品用：優先度の確認＆調整UI
-      const priorityPanel = document.createElement("div");
-      priorityPanel.className = "art-priority-panel";
-      priorityPanel.innerHTML = `
-        <span class="priority-label">優先度</span>
-        <div class="priority-stepper">
-          <button type="button" class="priority-btn" data-delta="-10" aria-label="優先度を下げる">-</button>
-          <span class="priority-value">${Number(work.priority) || 0}</span>
-          <button type="button" class="priority-btn" data-delta="10" aria-label="優先度を上げる">+</button>
+    const overlay = document.createElement("div");
+    overlay.className = "art-overlay";
+    overlay.innerHTML = `
+      ${work.category ? `<span class="art-overlay-cat">${escapeHtml(work.category)}</span>` : ""}
+      <span class="art-overlay-title">${escapeHtml(displayTitle)}</span>
+    `;
+
+    trigger.appendChild(img);
+    trigger.appendChild(overlay);
+
+    if (isExpanded) {
+      const inner = document.createElement("div");
+      inner.className = "art-expanded-inner";
+      inner.appendChild(trigger);
+
+      const caption = document.createElement("aside");
+      caption.className = "art-caption-panel";
+
+      const multi = currentFilteredWorks.length > 1;
+      const metaRows = [];
+      if (work.year) {
+        metaRows.push(`<div><dt>制作年</dt><dd>${escapeHtml(work.year)}</dd></div>`);
+      }
+      if (work.tools) {
+        metaRows.push(`<div><dt>使用ツール</dt><dd>${escapeHtml(work.tools)}</dd></div>`);
+      }
+      if (work.client) {
+        metaRows.push(`<div><dt>クライアント / 用途</dt><dd>${escapeHtml(work.client)}</dd></div>`);
+      }
+
+      caption.innerHTML = `
+        <div class="art-caption-top">
+          ${work.category ? `<span class="art-caption-category">${escapeHtml(work.category)}</span>` : ""}
+          <div class="art-caption-controls">
+            ${
+              multi
+                ? `<button type="button" class="art-cap-btn" data-action="prev" aria-label="前の作品">&#8592;</button>
+                   <button type="button" class="art-cap-btn" data-action="next" aria-label="次の作品">&#8594;</button>`
+                : ""
+            }
+            <button type="button" class="art-cap-btn" data-action="close" aria-label="閉じる">&times;</button>
+          </div>
         </div>
+        <h3 class="art-caption-title">${escapeHtml(displayTitle)}</h3>
+        ${work.description ? `<p class="art-caption-desc">${escapeHtml(work.description)}</p>` : ""}
+        ${metaRows.length > 0 ? `<dl class="art-caption-meta">${metaRows.join("")}</dl>` : ""}
       `;
 
-      priorityPanel.querySelectorAll(".priority-btn").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const delta = Number(btn.dataset.delta);
-          work.priority = Math.max(0, (Number(work.priority) || 0) + delta);
-          renderWorks();
-        });
-      });
+      const prevBtn = caption.querySelector('[data-action="prev"]');
+      const nextBtn = caption.querySelector('[data-action="next"]');
+      const closeBtn = caption.querySelector('[data-action="close"]');
+      if (prevBtn) prevBtn.addEventListener("click", () => stepExpanded(-1));
+      if (nextBtn) nextBtn.addEventListener("click", () => stepExpanded(1));
+      if (closeBtn) closeBtn.addEventListener("click", () => toggleExpand(null));
 
-      card.appendChild(priorityPanel);
+      inner.appendChild(caption);
+      card.appendChild(inner);
+    } else {
+      card.appendChild(trigger);
+    }
+
+    // 試作品用：優先度の確認表示
+    const priorityPanel = document.createElement("div");
+    priorityPanel.className = "art-priority-panel";
+    priorityPanel.innerHTML = `
+      <span class="priority-label">優先度</span>
+      <div class="priority-stepper">
+        <span class="priority-value">${displayPriority}</span>
+      </div>
+    `;
+
+    card.appendChild(priorityPanel);
+  }
+
+  // 全カードを描画
+  function renderWorks() {
+    currentFilteredWorks = getSortedFilteredWorks();
+    if (worksCount) {
+      worksCount.textContent = `${currentFilteredWorks.length} works`;
+    }
+    masonryGrid.innerHTML = "";
+    cardMap.clear();
+
+    const fragment = document.createDocumentFragment();
+    currentFilteredWorks.forEach((work, index) => {
+      const card = document.createElement("article");
+      populateCard(card, work, index);
+      cardMap.set(work.id, card);
       fragment.appendChild(card);
     });
 
     masonryGrid.appendChild(fragment);
     layoutMasonry();
+  }
+
+  // 他のカードDOMを作り直さず、対象カードだけ展開・縮小を切り替える（滑らかにスライドする）
+  function toggleExpand(targetId) {
+    const prevId = expandedWorkId;
+    expandedWorkId = targetId && targetId !== prevId ? targetId : null;
+
+    currentFilteredWorks.forEach((work, index) => {
+      if (work.id === prevId || work.id === expandedWorkId) {
+        const card = cardMap.get(work.id);
+        if (card) populateCard(card, work, index);
+      }
+    });
+
+    const positions = layoutMasonry();
+
+    if (expandedWorkId && positions && positions.has(expandedWorkId)) {
+      const pos = positions.get(expandedWorkId);
+      const gridTop = masonryGrid.getBoundingClientRect().top + window.scrollY;
+      const targetTop = gridTop + pos.y;
+      const targetBottom = targetTop + pos.height;
+      const headerOffset = 88;
+      const viewTop = window.scrollY + headerOffset;
+      const viewBottom = window.scrollY + window.innerHeight - 20;
+
+      if (targetTop < viewTop || targetBottom > viewBottom) {
+        window.scrollTo({
+          top: Math.max(0, targetTop - headerOffset),
+          behavior: "smooth"
+        });
+      }
+    }
+  }
+
+  function stepExpanded(delta) {
+    if (!expandedWorkId || currentFilteredWorks.length <= 1) return;
+    const idx = currentFilteredWorks.findIndex((w) => w.id === expandedWorkId);
+    if (idx === -1) return;
+    const nextIdx = (idx + delta + currentFilteredWorks.length) % currentFilteredWorks.length;
+    toggleExpand(currentFilteredWorks[nextIdx].id);
   }
 
   let layoutFrame = null;
@@ -242,95 +363,76 @@
     });
   }
 
-  // 最短列優先のPinterest風配置アルゴリズム
+  // 最短列優先のPinterest風配置アルゴリズム（展開カードは複数列幅を占有して周囲を押し下げる）
   function layoutMasonry() {
     const containerWidth = masonryGrid.clientWidth;
-    if (!containerWidth) return;
+    if (!containerWidth) return null;
 
     const { columns, gap, colWidth } = getGridMetrics(containerWidth);
     const colHeights = new Array(columns).fill(0);
     const cards = Array.from(masonryGrid.children);
+    const positions = new Map();
+
+    // 展開カードの占有列数（画面に余裕があるときは3列分使って大きく表示）
+    const expandedSpan = columns >= 3 ? 3 : columns;
 
     cards.forEach((card, index) => {
       const work = currentFilteredWorks[index];
-      card.style.width = `${colWidth}px`;
+      const isExpanded = Boolean(work && work.id === expandedWorkId);
+      const span = isExpanded ? expandedSpan : 1;
+      const cardWidth = span * colWidth + (span - 1) * gap;
 
-      // 今もっとも高さが低い列を選ぶ（左から優先）
+      card.style.width = `${cardWidth}px`;
+
+      // span列分の連続した空き位置のうち、最も高い位置（最小Y）に配置
       let targetCol = 0;
-      for (let c = 1; c < columns; c++) {
-        if (colHeights[c] < colHeights[targetCol]) {
+      let bestY = Infinity;
+      for (let c = 0; c <= columns - span; c++) {
+        let maxColH = 0;
+        for (let k = 0; k < span; k++) {
+          if (colHeights[c + k] > maxColH) {
+            maxColH = colHeights[c + k];
+          }
+        }
+        if (maxColH < bestY) {
+          bestY = maxColH;
           targetCol = c;
         }
       }
 
       const x = targetCol * (colWidth + gap);
-      const y = colHeights[targetCol];
+      const y = bestY;
       card.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
-      // 高さの計算（width/heightが分かっていれば待機なし、未知なら実寸を使用）
       let cardHeight = card.offsetHeight;
-      if (work && work.width && work.height) {
-        const imageHeight = colWidth * (work.height / work.width);
+      if (!isExpanded && work && work.width && work.height) {
+        const imageHeight = cardWidth * (work.height / work.width);
         const panelEl = card.querySelector(".art-priority-panel");
         const panelHeight = showPriorityTools && panelEl ? panelEl.offsetHeight || 41 : 0;
         cardHeight = imageHeight + panelHeight;
       }
 
-      colHeights[targetCol] += cardHeight + gap;
+      for (let k = 0; k < span; k++) {
+        colHeights[targetCol + k] = y + cardHeight + gap;
+      }
+
+      if (work) {
+        positions.set(work.id, { x, y, width: cardWidth, height: cardHeight });
+      }
     });
 
     const maxHeight = Math.max(0, ...colHeights) - (cards.length > 0 ? gap : 0);
     masonryGrid.style.height = `${Math.max(120, Math.ceil(maxHeight))}px`;
+    return positions;
   }
 
-  // Lightbox
-  function openLightbox(index) {
-    if (index < 0 || index >= currentFilteredWorks.length) return;
-    currentLightboxIndex = index;
-    updateLightboxContent();
-    lightbox.hidden = false;
-    document.body.style.overflow = "hidden";
-    lightboxClose.focus();
-  }
-
-  function closeLightbox() {
-    lightbox.hidden = true;
-    document.body.style.overflow = "";
-    currentLightboxIndex = -1;
-  }
-
-  function updateLightboxContent() {
-    const work = currentFilteredWorks[currentLightboxIndex];
-    if (!work) return;
-
-    lightboxImg.src = work.src;
-    lightboxImg.alt = work.title;
-    lightboxCategory.textContent = work.category || "Artwork";
-    lightboxTitle.textContent = work.title || "";
-    lightboxDesc.textContent = work.description || "";
-    lightboxYear.textContent = work.year || "-";
-    lightboxTools.textContent = work.tools || "-";
-    lightboxPriority.textContent = work.priority ?? 0;
-
-    if (work.client) {
-      lightboxClientRow.hidden = false;
-      lightboxClient.textContent = work.client;
-    } else {
-      lightboxClientRow.hidden = true;
-    }
-
-    const multi = currentFilteredWorks.length > 1;
-    lightboxPrev.hidden = !multi;
-    lightboxNext.hidden = !multi;
-  }
-
-  function stepLightbox(delta) {
-    if (currentFilteredWorks.length <= 1) return;
-    currentLightboxIndex =
-      (currentLightboxIndex + delta + currentFilteredWorks.length) %
-      currentFilteredWorks.length;
-    updateLightboxContent();
-  }
+  // キーボード操作（展開中のみ Esc / 左右矢印）
+  document.addEventListener("keydown", (e) => {
+    if (!expandedWorkId) return;
+    if (e.key === "Escape") toggleExpand(null);
+    if (e.key === "ArrowLeft") stepExpanded(-1);
+    if (e.key === "ArrowRight") stepExpanded(1);
+  });
 
   // Simulator controls
   if (togglePriorityBadgeBtn) {
@@ -360,111 +462,113 @@
         ...item,
         _initialIndex: idx
       }));
+      expandedWorkId = null;
       renderWorks();
     });
   }
 
-  // Lightbox Events
-  lightboxClose.addEventListener("click", closeLightbox);
-  lightboxBackdrop.addEventListener("click", closeLightbox);
-  lightboxPrev.addEventListener("click", () => stepLightbox(-1));
-  lightboxNext.addEventListener("click", () => stepLightbox(1));
-
-  document.addEventListener("keydown", (e) => {
-    if (lightbox.hidden) return;
-    if (e.key === "Escape") closeLightbox();
-    if (e.key === "ArrowLeft") stepLightbox(-1);
-    if (e.key === "ArrowRight") stepLightbox(1);
-  });
-
   // Contact Form
-  contactForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    formError.hidden = true;
+  if (contactForm) {
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formError.hidden = true;
 
-    const name = document.getElementById("senderName").value.trim();
-    const email = document.getElementById("senderEmail").value.trim();
-    const type = document.getElementById("inquiryType").value;
-    const budget = document.getElementById("budgetRange").value;
-    const deadline = document.getElementById("desiredDeadline").value.trim() || "未定";
-    const message = document.getElementById("messageBody").value.trim();
+      const name = document.getElementById("senderName").value.trim();
+      const email = document.getElementById("senderEmail").value.trim();
+      const type = document.getElementById("inquiryType").value;
+      const budget = document.getElementById("budgetRange").value;
+      const deadline = document.getElementById("desiredDeadline").value.trim() || "未定";
+      const message = document.getElementById("messageBody").value.trim();
 
-    if (!name || !email || !message) {
-      formError.textContent = "必須項目（お名前・メールアドレス・ご相談内容）をご入力ください。";
-      formError.hidden = false;
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      formError.textContent = "メールアドレスの形式をご確認ください。";
-      formError.hidden = false;
-      return;
-    }
-
-    lastInquiryText = [
-      `お名前: ${name}`,
-      `メール: ${email}`,
-      `種別: ${type}`,
-      `ご予算: ${budget}`,
-      `希望納期: ${deadline}`,
-      `内容:\n${message}`
-    ].join("\n");
-
-    // 外部フォームエンドポイント（Formspree等）が設定されている場合は送信
-    if (config.contactFormEndpoint) {
-      try {
-        const res = await fetch(config.contactFormEndpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify({ name, email, type, budget, deadline, message })
-        });
-        if (!res.ok) throw new Error("送信に失敗しました");
-        showSuccess("お問い合わせを送信しました。2営業日以内に折り返しご連絡いたします。");
-      } catch (err) {
-        formError.textContent = "送信中にエラーが発生しました。メール窓口よりご連絡ください。";
+      if (!name || !email || !message) {
+        formError.textContent = "必須項目（お名前・メールアドレス・ご相談内容）をご入力ください。";
         formError.hidden = false;
+        return;
       }
-      return;
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        formError.textContent = "メールアドレスの形式をご確認ください。";
+        formError.hidden = false;
+        return;
+      }
+
+      lastInquiryText = [
+        `お名前: ${name}`,
+        `メール: ${email}`,
+        `種別: ${type}`,
+        `ご予算: ${budget}`,
+        `希望納期: ${deadline}`,
+        `内容:\n${message}`
+      ].join("\n");
+
+      if (config.contactFormEndpoint) {
+        try {
+          const res = await fetch(config.contactFormEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify({ name, email, type, budget, deadline, message })
+          });
+          if (!res.ok) throw new Error("送信に失敗しました");
+          showSuccess("お問い合わせを送信しました。2営業日以内に折り返しご連絡いたします。");
+        } catch (err) {
+          formError.textContent = "送信中にエラーが発生しました。メール窓口よりご連絡ください。";
+          formError.hidden = false;
+        }
+        return;
+      }
+
+      showSuccess(
+        `以下の内容を受け付けました（現在は試作品プレビューのため実際には送信されていません）。\n\n${lastInquiryText}`
+      );
+    });
+
+    function showSuccess(text) {
+      formSuccessText.textContent = text;
+      formSuccess.hidden = false;
     }
 
-    // 試作品デモ表示
-    showSuccess(
-      `以下の内容を受け付けました（現在は試作品プレビューのため実際には送信されていません）。\n\n${lastInquiryText}`
-    );
-  });
+    if (copyInquiryBtn) {
+      copyInquiryBtn.addEventListener("click", async () => {
+        if (!lastInquiryText) return;
+        try {
+          await navigator.clipboard.writeText(lastInquiryText);
+          copyInquiryBtn.textContent = "コピーしました";
+          setTimeout(() => {
+            copyInquiryBtn.textContent = "入力内容をコピー";
+          }, 2000);
+        } catch {
+          copyInquiryBtn.textContent = "コピー不可";
+        }
+      });
+    }
 
-  function showSuccess(text) {
-    formSuccessText.textContent = text;
-    formSuccess.hidden = false;
+    if (resetFormBtn) {
+      resetFormBtn.addEventListener("click", () => {
+        contactForm.reset();
+        formSuccess.hidden = true;
+      });
+    }
   }
 
-  copyInquiryBtn.addEventListener("click", async () => {
-    if (!lastInquiryText) return;
-    try {
-      await navigator.clipboard.writeText(lastInquiryText);
-      copyInquiryBtn.textContent = "コピーしました";
-      setTimeout(() => {
-        copyInquiryBtn.textContent = "入力内容をコピー";
-      }, 2000);
-    } catch {
-      copyInquiryBtn.textContent = "コピー不可";
-    }
-  });
-
-  resetFormBtn.addEventListener("click", () => {
-    contactForm.reset();
-    formSuccess.hidden = true;
+  // ページトップへ確実にスクロールする（stickyヘッダー対策）
+  document.querySelectorAll('a[href="#top"]').forEach((anchor) => {
+    anchor.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   });
 
   // ウィンドウリサイズ対応
-  if ("ResizeObserver" in window) {
-    const observer = new ResizeObserver(() => scheduleLayout());
-    observer.observe(masonryGrid);
-  } else {
-    window.addEventListener("resize", scheduleLayout);
+  if (masonryGrid) {
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(() => scheduleLayout());
+      observer.observe(masonryGrid);
+    } else {
+      window.addEventListener("resize", scheduleLayout);
+    }
   }
 
   function escapeHtml(str) {
@@ -477,6 +581,8 @@
 
   // 初期化
   applySiteConfig();
-  renderFilters();
-  renderWorks();
+  if (masonryGrid) {
+    renderFilters();
+    renderWorks();
+  }
 })();

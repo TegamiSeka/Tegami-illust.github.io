@@ -7,7 +7,7 @@
   <meta name="description" content="イラストレーター Atelier Sora の個人ポートフォリオサイト。オリジナル作品・商業実績のギャラリーとお仕事のご相談窓口。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -20,37 +20,14 @@
       </a>
 
       <nav class="main-nav" aria-label="メインナビゲーション">
-        <a href="#works" class="nav-link">Works</a>
-        <a href="#about" class="nav-link">About</a>
-        <a href="#contact" class="nav-link nav-cta">Contact</a>
+        <a href="#top" class="nav-link is-active" aria-current="page">Works</a>
+        <a href="contact.html" class="nav-link nav-cta">Contact</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- Hero / Intro -->
-    <section class="hero">
-      <div class="container hero-inner">
-        <div class="hero-copy">
-          <div class="status-pill" id="statusPill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="statusText">2027年1月〜のご依頼受付中</span>
-          </div>
-          <h1 class="hero-title">光と空気感を描く、<br />物語のあるイラストレーション。</h1>
-          <p class="hero-lead">
-            装画・MV背景・キャラクターイラストを中心に活動しています。<br />
-            以下のギャラリーは<strong>優先度の高い作品から自動で上から隙間なく配置</strong>される設計です。
-          </p>
-        </div>
-
-        <div class="hero-actions">
-          <a href="#contact" class="btn btn-primary">制作のご相談をする</a>
-          <a href="#works" class="btn btn-ghost">作品を見る</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Prototype Priority Simulator Banner (can be disabled in works.js) -->
+    <!-- Prototype Priority Simulator Banner (works.js で表示切替可) -->
     <section class="simulator-bar" id="simulatorBar" hidden>
       <div class="container simulator-inner">
         <div class="simulator-info">
@@ -77,14 +54,9 @@
     <!-- Works / Masonry Gallery -->
     <section class="section works-section" id="works">
       <div class="container">
-        <div class="works-toolbar">
-          <div class="section-heading-group">
-            <h2 class="section-title">Works</h2>
-            <span class="works-count" id="worksCount">12 works</span>
-          </div>
-
+        <div class="works-toolbar" id="worksToolbar" hidden>
           <div class="filter-pills" id="filterPills" role="tablist" aria-label="カテゴリ絞り込み">
-            <!-- JSで自動生成 -->
+            <!-- JSで自動生成（works.js の showCategoryTabs: true で表示） -->
           </div>
         </div>
 
@@ -96,156 +68,6 @@
         </div>
       </div>
     </section>
-
-    <!-- About & Commission Guide -->
-    <section class="section about-section" id="about">
-      <div class="container about-grid">
-        <div class="about-profile">
-          <p class="section-eyebrow">Profile</p>
-          <h2 class="section-title">About &amp; Commission</h2>
-          <p class="about-bio">
-            東京を拠点に活動するイラストレーター。<br />
-            小説の装画、ミュージックビデオの背景美術、ゲームコンセプトアート、SNSアイコン・一枚絵などを手がけています。
-            「光のにじみ」と「静かな物語性」を大切に、見る人の記憶に残る一枚を目指しています。
-          </p>
-
-          <dl class="profile-meta">
-            <div>
-              <dt>得意ジャンル</dt>
-              <dd>情景背景 / 書籍装画 / MVイラスト / キャラクター一枚絵</dd>
-            </div>
-            <div>
-              <dt>制作環境</dt>
-              <dd>CLIP STUDIO PAINT / Adobe Photoshop / Procreate</dd>
-            </div>
-            <div>
-              <dt>SNS</dt>
-              <dd class="social-links" id="socialLinks">
-                <!-- JSで生成 -->
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <div class="commission-card">
-          <h3 class="card-heading">ご依頼の流れ・目安</h3>
-          <ol class="workflow-list">
-            <li>
-              <span class="step-num">01</span>
-              <div>
-                <strong>お問い合わせ・ヒアリング</strong>
-                <p>用途・希望納期・ご予算感・イメージをお知らせください（2営業日以内にご返信）。</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">02</span>
-              <div>
-                <strong>お見積り・ラフ提出</strong>
-                <p>構図や配色のカラーラフを1〜2案作成し、方向性をすり合わせます。</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">03</span>
-              <div>
-                <strong>清書・仕上げ確認</strong>
-                <p>本制作を進め、完成データに近い状態で最終の色味・細部をご確認いただきます。</p>
-              </div>
-            </li>
-            <li>
-              <span class="step-num">04</span>
-              <div>
-                <strong>納品</strong>
-                <p>PNG / PSD 等、ご指定の形式で高解像度データを納品いたします。</p>
-              </div>
-            </li>
-          </ol>
-          <p class="commission-note">
-            ※ 個人様・法人様ともにご相談可能です。商用利用・著作権の扱いについてはお見積り時にご案内します。
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section class="section contact-section" id="contact">
-      <div class="container contact-grid">
-        <div class="contact-intro">
-          <p class="section-eyebrow">Inquiry</p>
-          <h2 class="section-title">Contact</h2>
-          <p class="contact-lead">
-            イラスト制作のご依頼・お見積りのご相談は、こちらのフォームまたはメールよりお気軽にお送りください。
-          </p>
-          <div class="direct-mail-box">
-            <span class="direct-mail-label">直接のメール窓口</span>
-            <a href="mailto:hello@example.com" class="direct-mail-link" id="directEmailLink">hello@example.com</a>
-          </div>
-          <p class="contact-hint">
-            ※ 納期やご予算がまだ確定していない段階でも、「こんな雰囲気の絵を頼みたい」といったご相談から歓迎しています。
-          </p>
-        </div>
-
-        <form class="contact-form" id="contactForm" novalidate>
-          <div class="form-row">
-            <div class="form-field">
-              <label for="senderName">お名前 / 貴社名 <span class="req">*</span></label>
-              <input type="text" id="senderName" name="name" placeholder="例：山田 花子 / 株式会社〇〇" required />
-            </div>
-            <div class="form-field">
-              <label for="senderEmail">メールアドレス <span class="req">*</span></label>
-              <input type="email" id="senderEmail" name="email" placeholder="example@mail.com" required />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-field">
-              <label for="inquiryType">ご依頼種別</label>
-              <select id="inquiryType" name="type">
-                <option value="商業イラスト（装画・MV・広告など）">商業イラスト（装画・MV・広告など）</option>
-                <option value="キャラクターデザイン・立ち絵">キャラクターデザイン・立ち絵</option>
-                <option value="個人観賞用・アイコン・ヘッダー">個人観賞用・アイコン・ヘッダー</option>
-                <option value="その他のお問い合わせ">その他のお問い合わせ</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="budgetRange">ご予算目安</label>
-              <select id="budgetRange" name="budget">
-                <option value="未定・相談して決めたい">未定・相談して決めたい</option>
-                <option value="〜3万円">〜3万円</option>
-                <option value="3万円〜8万円">3万円〜8万円</option>
-                <option value="8万円〜15万円">8万円〜15万円</option>
-                <option value="15万円以上">15万円以上</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-field">
-            <label for="desiredDeadline">ご希望納期（任意）</label>
-            <input type="text" id="desiredDeadline" name="deadline" placeholder="例：2027年2月末ごろ" />
-          </div>
-
-          <div class="form-field">
-            <label for="messageBody">ご相談内容 <span class="req">*</span></label>
-            <textarea id="messageBody" name="message" rows="5" placeholder="制作枚数、サイズ感、用途（Web公開・印刷物など）、ご希望のテイスト等をご記入ください。" required></textarea>
-          </div>
-
-          <div class="form-footer">
-            <p class="form-error" id="formError" role="alert" hidden></p>
-            <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">
-              内容を送信する
-            </button>
-          </div>
-
-          <div class="form-success" id="formSuccess" hidden>
-            <h3>お問い合わせありがとうございます（試作品プレビュー）</h3>
-            <p id="formSuccessText"></p>
-            <div class="form-success-actions">
-              <button type="button" class="btn btn-ghost btn-sm" id="copyInquiryBtn">入力内容をコピー</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="resetFormBtn">別の内容を送る</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -254,45 +76,6 @@
       <p class="footer-note">無断転載・AI学習への利用はご遠慮ください。</p>
     </div>
   </footer>
-
-  <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
-    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
-    <div class="lightbox-dialog">
-      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="閉じる">&times;</button>
-
-      <div class="lightbox-media">
-        <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="前の作品">&#8592;</button>
-        <img id="lightboxImg" src="" alt="" />
-        <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="次の作品">&#8594;</button>
-      </div>
-
-      <aside class="lightbox-info">
-        <span class="lightbox-category" id="lightboxCategory">Original</span>
-        <h3 class="lightbox-title" id="lightboxTitle">Title</h3>
-        <p class="lightbox-desc" id="lightboxDesc"></p>
-
-        <dl class="lightbox-meta">
-          <div>
-            <dt>制作年</dt>
-            <dd id="lightboxYear">2026</dd>
-          </div>
-          <div>
-            <dt>使用ツール</dt>
-            <dd id="lightboxTools">CLIP STUDIO PAINT</dd>
-          </div>
-          <div id="lightboxClientRow">
-            <dt>クライアント / 用途</dt>
-            <dd id="lightboxClient"></dd>
-          </div>
-          <div>
-            <dt>表示優先度</dt>
-            <dd id="lightboxPriority">100</dd>
-          </div>
-        </dl>
-      </aside>
-    </div>
-  </div>
 
   <script src="works.js"></script>
   <script src="app.js"></script>
