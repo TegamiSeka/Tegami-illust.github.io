@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 780" width="600" height="780">
+  <defs>
+    <linearGradient id="portrait6" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D9E4EC"/>
+      <stop offset="100%" stop-color="#BCCAD6"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="780" fill="url(#portrait6)"/>
+  <!-- Editorial geometric backdrop -->
+  <circle cx="300" cy="340" r="210" fill="#F4EDE4"/>
+  <circle cx="390" cy="210" r="68" fill="#E3A587" opacity="0.85"/>
+  <!-- Stylized character silhouette -->
+  <path d="M180 780 Q195 530 300 530 Q405 530 420 780 Z" fill="#2B3A4A"/>
+  <path d="M262 490 L338 490 L345 560 Q300 585 255 560 Z" fill="#F2CFC2"/>
+  <!-- Head & hair -->
+  <ellipse cx="300" cy="385" rx="74" ry="90" fill="#F6DACF"/>
+  <path d="M210 380 Q205 255 305 250 Q400 250 392 385 Q375 315 300 320 Q230 320 210 380 Z" fill="#1F242D"/>
+  <path d="M212 370 Q195 450 220 510 L250 470 Z" fill="#1F242D"/>
+  <path d="M388 370 Q405 450 380 510 L350 470 Z" fill="#1F242D"/>
+  <!-- Scarf accent -->
+  <path d="M235 535 Q300 590 365 535 L380 610 Q300 645 220 610 Z" fill="#C85C46"/>
+  <!-- Minimal features -->
+  <path d="M264 388 Q275 383 285 388" fill="none" stroke="#1F242D" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M315 388 Q325 383 336 388" fill="none" stroke="#1F242D" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M292 430 Q300 436 308 430" fill="none" stroke="#B66E65" stroke-width="3" stroke-linecap="round"/>
+</svg>

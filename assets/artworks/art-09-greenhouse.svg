@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" width="600" height="840">
+  <defs>
+    <linearGradient id="green9" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EBF5EE"/>
+      <stop offset="100%" stop-color="#C8E3D0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="840" fill="url(#green9)"/>
+  <!-- Glasshouse iron ribs -->
+  <path d="M60 840 L60 320 Q300 40 540 320 L540 840" fill="none" stroke="#456B57" stroke-width="8"/>
+  <path d="M160 840 L160 320 Q300 110 440 320 L440 840" fill="none" stroke="#456B57" stroke-width="4" opacity="0.6"/>
+  <line x1="300" y1="150" x2="300" y2="840" stroke="#456B57" stroke-width="4" opacity="0.6"/>
+  <line x1="60" y1="360" x2="540" y2="360" stroke="#456B57" stroke-width="5"/>
+  <!-- Sunbeams -->
+  <polygon points="180,170 360,170 500,840 240,840" fill="#FFFDF0" opacity="0.35"/>
+  <!-- Lush foliage -->
+  <ellipse cx="150" cy="700" rx="110" ry="150" fill="#2E6146"/>
+  <ellipse cx="450" cy="690" rx="120" ry="160" fill="#28543C"/>
+  <ellipse cx="300" cy="740" rx="140" ry="120" fill="#3E7C5B"/>
+  <circle cx="240" cy="620" r="35" fill="#F4A261"/>
+  <circle cx="365" cy="590" r="28" fill="#E76F51"/>
+  <circle cx="310" cy="655" r="22" fill="#E9C46A"/>
+</svg>

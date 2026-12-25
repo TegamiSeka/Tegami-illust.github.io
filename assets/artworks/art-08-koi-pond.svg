@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect width="600" height="600" fill="#183A37"/>
+  <!-- Water ripples -->
+  <circle cx="260" cy="300" r="170" fill="none" stroke="#2D6A63" stroke-width="2" opacity="0.6"/>
+  <circle cx="260" cy="300" r="115" fill="none" stroke="#3D8B82" stroke-width="2" opacity="0.5"/>
+  <!-- Lily pads -->
+  <path d="M160 190 A65 65 0 1 1 140 240 L185 215 Z" fill="#4E8B63"/>
+  <path d="M440 430 A75 75 0 1 1 420 485 L465 455 Z" fill="#3E7351"/>
+  <circle cx="435" cy="400" r="22" fill="#F7CAD0"/>
+  <circle cx="435" cy="400" r="9" fill="#FFE066"/>
+  <!-- Stylized Koi -->
+  <path d="M230 330 Q290 250 365 255 Q335 310 280 355 Q245 360 230 330 Z" fill="#FFFFFF"/>
+  <path d="M275 285 Q310 255 345 262 Q335 288 295 305 Z" fill="#E75A3C"/>
+  <circle cx="258" cy="325" r="12" fill="#E75A3C"/>
+  <path d="M230 330 Q190 350 185 385 Q215 370 242 350 Z" fill="#FFFFFF" opacity="0.9"/>
+</svg>

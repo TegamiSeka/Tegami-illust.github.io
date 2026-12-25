@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 740" width="600" height="740">
+  <rect width="600" height="740" fill="#F8F1E5"/>
+  <!-- Book cover mockup / editorial illustration -->
+  <rect x="70" y="70" width="460" height="600" rx="4" fill="#2A4D69"/>
+  <circle cx="300" cy="310" r="145" fill="#F4D35E"/>
+  <path d="M180 430 Q300 330 420 430 L420 530 L180 530 Z" fill="#EE964B"/>
+  <path d="M230 530 L300 370 L370 530 Z" fill="#F95738"/>
+  <!-- Geometric birds -->
+  <path d="M210 250 Q230 235 250 250 Q230 245 210 250 Z" fill="#2A4D69"/>
+  <path d="M325 220 Q345 205 365 220 Q345 215 325 220 Z" fill="#2A4D69"/>
+  <rect x="145" y="575" width="310" height="6" fill="#F8F1E5" opacity="0.8"/>
+  <rect x="200" y="600" width="200" height="4" fill="#F8F1E5" opacity="0.5"/>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 900" width="540" height="900">
+  <defs>
+    <linearGradient id="autumn4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2E1F27"/>
+      <stop offset="45%" stop-color="#853E3B"/>
+      <stop offset="100%" stop-color="#E5A970"/>
+    </linearGradient>
+  </defs>
+  <rect width="540" height="900" fill="url(#autumn4)"/>
+  <!-- Mist layers -->
+  <ellipse cx="270" cy="480" rx="340" ry="60" fill="#F6D5B0" opacity="0.25"/>
+  <ellipse cx="270" cy="600" rx="340" ry="50" fill="#F6D5B0" opacity="0.2"/>
+  <!-- Distant mountains -->
+  <path d="M0 540 L160 400 L310 510 L440 380 L540 480 L540 900 L0 900 Z" fill="#46262C"/>
+  <!-- Torii Gate -->
+  <g fill="#C93B2B">
+    <path d="M120 430 Q270 460 420 430 L412 452 Q270 480 128 452 Z"/>
+    <rect x="155" y="480" width="230" height="16" rx="3"/>
+    <rect x="180" y="446" width="22" height="274"/>
+    <rect x="338" y="446" width="22" height="274"/>
+    <rect x="259" y="452" width="22" height="32"/>
+  </g>
+  <!-- Reflection in water -->
+  <rect x="0" y="720" width="540" height="180" fill="#2A1A22"/>
+  <g fill="#C93B2B" opacity="0.35">
+    <rect x="180" y="720" width="22" height="140"/>
+    <rect x="338" y="720" width="22" height="140"/>
+  </g>
+  <line x1="140" y1="760" x2="400" y2="760" stroke="#F7D098" stroke-width="2" opacity="0.4"/>
+  <line x1="190" y1="805" x2="350" y2="805" stroke="#F7D098" stroke-width="2" opacity="0.3"/>
+  <!-- Falling maple accents -->
+  <circle cx="110" cy="240" r="5" fill="#F29F67"/>
+  <circle cx="420" cy="300" r="6" fill="#F29F67"/>
+  <circle cx="240" cy="180" r="4" fill="#F7D098"/>
+</svg>
