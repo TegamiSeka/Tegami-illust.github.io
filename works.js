@@ -12,10 +12,8 @@ window.SITE_CONFIG = {
   statusText: " ",
   statusAvailable: true,
   email: "hello@example.com",
-  // Formspree等を使う場合はここにフォーム送信先URLを設定（空文字ならデモ動作）
-  contactFormEndpoint: "",
-  // 試作品用の「優先度シミュレーター（配置テスト）」を表示するか（本番公開時は false に）
-  showPrioritySimulator: false,
+  // Formspree等を使う場合はここにフォーム送信先URLを設定
+  contactFormEndpoint: "https://formspree.io/f/xpprkrqz",
   // カテゴリタブ（Original / Background 等）を表示するか（使うときに true に変更）
   showCategoryTabs: false,
   socialLinks: [

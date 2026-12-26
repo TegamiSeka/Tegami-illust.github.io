@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact — Atelier Sora</title>
-  <meta name="description" content="イラストレーター Atelier Sora へのお問い合わせ・制作のご相談ページ。" />
+  <title>Contact — てがみ</title>
+  <meta name="description" content="イラストレーター てがみ への制作のご相談ページ。" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,7 +33,7 @@
       <div class="container contact-heading">
         <div class="contact-heading-inner">
           <h1 class="section-title">Contact</h1>
-          <span class="contact-heading-sub">制作のご依頼・お問い合わせ</span>
+          <span class="contact-heading-sub">制作のご依頼・お見積り</span>
         </div>
       </div>
       <div class="container contact-grid">
@@ -47,14 +47,10 @@
               <!-- ▼ プロフィール文（3行程度に編集してください） -->
               <p class="contact-profile-bio">
                 イラストレーターの「てがみ」です。<br />
-                キャラクターイラストや一枚絵を中心に制作しております。<br />
+                カッコよくてかわいい！を表現したい。<br />
                 個人様・法人様問わず、お気軽にご相談ください。
               </p>
               <div class="social-links" id="linksGrid">
-                <div class="social-row">
-                  <span class="social-label">Mail:</span>
-                  <a href="mailto:hello@example.com" id="directEmailLink">hello@example.com</a>
-                </div>
                 <div class="social-sublinks" id="socialLinks"></div>
               </div>
             </div>
@@ -65,6 +61,7 @@
           <form class="contact-form" id="contactForm" novalidate>
           <!-- ▼ お問い合わせフォーム上部の案内文 -->
           <p class="contact-form-lead">ご依頼・お見積り</p>
+          <div id="formInputs">
           <div class="form-row">
             <div class="form-field">
               <label for="senderName">お名前 / 貴社名 <span class="req">*</span></label>
@@ -83,7 +80,7 @@
                 <option value="商業イラスト（装画・MV・広告など）">商業イラスト（装画・MV・広告など）</option>
                 <option value="キャラクターデザイン・立ち絵">キャラクターデザイン・立ち絵</option>
                 <option value="個人観賞用・アイコン・ヘッダー">個人観賞用・アイコン・ヘッダー</option>
-                <option value="その他のお問い合わせ">その他のお問い合わせ</option>
+                <option value="その他の相談">その他の相談</option>
               </select>
             </div>
             <div class="form-field">
@@ -124,13 +121,26 @@
               内容を送信する
             </button>
           </div>
+          </div>
+
+          <div class="form-confirm" id="formConfirm" hidden>
+            <h2 class="form-confirm-title">送信内容のご確認</h2>
+            <p class="form-confirm-note">以下の内容でよろしければ「この内容で送信する」を押してください。</p>
+            <dl class="form-confirm-list" id="formConfirmList"></dl>
+            <p class="form-error" id="confirmError" role="alert" hidden></p>
+            <div class="form-confirm-actions">
+              <button type="button" class="btn btn-ghost" id="backToEditBtn">修正する</button>
+              <button type="button" class="btn btn-primary" id="confirmSendBtn">この内容で送信する</button>
+            </div>
+          </div>
 
           <div class="form-success" id="formSuccess" hidden>
-            <h3>お問い合わせありがとうございます（試作品プレビュー）</h3>
+            <h3>ご相談ありがとうございます</h3>
             <p id="formSuccessText"></p>
+            <dl class="form-confirm-list" id="formSuccessPreview"></dl>
             <div class="form-success-actions">
               <button type="button" class="btn btn-ghost btn-sm" id="copyInquiryBtn">入力内容をコピー</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="resetFormBtn">別の内容を送る</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="resetFormBtn">元のページに戻る</button>
             </div>
           </div>
         </form>
@@ -149,7 +159,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p class="copyright">&copy; <span id="footerYear">2026</span> <span id="footerName">Atelier Sora</span>. All Rights Reserved.</p>
+      <p class="copyright">&copy; <span id="footerYear">2026</span> <span id="footerName">てがみ</span>. All Rights Reserved.</p>
       <p class="footer-note">無断転載・AI学習への利用はご遠慮ください。</p>
     </div>
   </footer>

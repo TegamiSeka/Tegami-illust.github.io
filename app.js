@@ -17,7 +17,6 @@
     _initialIndex: idx
   }));
   let activeCategory = "All";
-  let showPriorityTools = false;
   let currentFilteredWorks = [];
   let expandedWorkId = null;
   let cardMap = new Map();
@@ -28,18 +27,22 @@
   const worksToolbar = document.getElementById("worksToolbar");
   const filterPills = document.getElementById("filterPills");
   const worksCount = document.getElementById("worksCount");
-  const simulatorBar = document.getElementById("simulatorBar");
-  const togglePriorityBadgeBtn = document.getElementById("togglePriorityBadgeBtn");
-  const randomizePriorityBtn = document.getElementById("randomizePriorityBtn");
-  const resetPriorityBtn = document.getElementById("resetPriorityBtn");
 
   // Contact DOM
   const contactForm = document.getElementById("contactForm");
+  const formInputs = document.getElementById("formInputs");
+  const formConfirm = document.getElementById("formConfirm");
+  const formConfirmList = document.getElementById("formConfirmList");
+  const confirmError = document.getElementById("confirmError");
+  const backToEditBtn = document.getElementById("backToEditBtn");
+  const confirmSendBtn = document.getElementById("confirmSendBtn");
   const formError = document.getElementById("formError");
   const formSuccess = document.getElementById("formSuccess");
   const formSuccessText = document.getElementById("formSuccessText");
+  const formSuccessPreview = document.getElementById("formSuccessPreview");
   const copyInquiryBtn = document.getElementById("copyInquiryBtn");
   const resetFormBtn = document.getElementById("resetFormBtn");
+  let pendingSubmission = null;
 
   // 初期設定の反映
   function applySiteConfig() {
@@ -96,9 +99,6 @@
         row.appendChild(a);
         socialContainer.appendChild(row);
       });
-    }
-    if (config.showPrioritySimulator && simulatorBar) {
-      simulatorBar.hidden = false;
     }
     const footerYearEl = document.getElementById("footerYear");
     if (footerYearEl) {
@@ -182,7 +182,6 @@
   function populateCard(card, work, index) {
     const isExpanded = work.id === expandedWorkId;
     const displayTitle = getFilenameTitle(work);
-    const displayPriority = Number(work.priority) || 0;
     card.className = "art-card" + (isExpanded ? " is-expanded" : "");
     card.dataset.id = work.id;
     card.innerHTML = "";
@@ -294,18 +293,6 @@
     } else {
       card.appendChild(trigger);
     }
-
-    // 試作品用：優先度の確認表示
-    const priorityPanel = document.createElement("div");
-    priorityPanel.className = "art-priority-panel";
-    priorityPanel.innerHTML = `
-      <span class="priority-label">優先度</span>
-      <div class="priority-stepper">
-        <span class="priority-value">${displayPriority}</span>
-      </div>
-    `;
-
-    card.appendChild(priorityPanel);
   }
 
   // 全カードを描画
@@ -421,10 +408,7 @@
 
       let cardHeight = card.offsetHeight;
       if (!isExpanded && work && work.width && work.height) {
-        const imageHeight = cardWidth * (work.height / work.width);
-        const panelEl = card.querySelector(".art-priority-panel");
-        const panelHeight = showPriorityTools && panelEl ? panelEl.offsetHeight || 41 : 0;
-        cardHeight = imageHeight + panelHeight;
+        cardHeight = cardWidth * (work.height / work.width);
       }
 
       for (let k = 0; k < span; k++) {
@@ -449,44 +433,12 @@
     if (e.key === "ArrowRight") stepExpanded(1);
   });
 
-  // Simulator controls
-  if (togglePriorityBadgeBtn) {
-    togglePriorityBadgeBtn.addEventListener("click", () => {
-      showPriorityTools = !showPriorityTools;
-      togglePriorityBadgeBtn.setAttribute("aria-pressed", String(showPriorityTools));
-      document.body.classList.toggle("show-priority-tools", showPriorityTools);
-      scheduleLayout();
-    });
-  }
-
-  if (randomizePriorityBtn) {
-    randomizePriorityBtn.addEventListener("click", () => {
-      works.forEach((w) => {
-        w.priority = Math.floor(Math.random() * 10 + 1) * 10;
-      });
-      if (!showPriorityTools && togglePriorityBadgeBtn) {
-        togglePriorityBadgeBtn.click();
-      }
-      renderWorks();
-    });
-  }
-
-  if (resetPriorityBtn) {
-    resetPriorityBtn.addEventListener("click", () => {
-      works = initialWorks.map((item, idx) => ({
-        ...item,
-        _initialIndex: idx
-      }));
-      expandedWorkId = null;
-      renderWorks();
-    });
-  }
-
-  // Contact Form
+  // Contact Form（入力 → 確認画面 → 送信）
   if (contactForm) {
-    contactForm.addEventListener("submit", async (e) => {
+    contactForm.addEventListener("submit", (e) => {
       e.preventDefault();
       formError.hidden = true;
+      if (confirmError) confirmError.hidden = true;
 
       const name = document.getElementById("senderName").value.trim();
       const email = document.getElementById("senderEmail").value.trim();
@@ -509,6 +461,7 @@
         return;
       }
 
+      pendingSubmission = { name, email, type, budget, deadline, portfolioPublish, message };
       lastInquiryText = [
         `お名前: ${name}`,
         `メール: ${email}`,
@@ -519,32 +472,100 @@
         `内容:\n${message}`
       ].join("\n");
 
-      if (config.contactFormEndpoint) {
-        try {
-          const res = await fetch(config.contactFormEndpoint, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json"
-            },
-            body: JSON.stringify({ name, email, type, budget, deadline, portfolioPublish, message })
-          });
-          if (!res.ok) throw new Error("送信に失敗しました");
-          showSuccess("お問い合わせを送信しました。2営業日以内に折り返しご連絡いたします。");
-        } catch (err) {
-          formError.textContent = "送信中にエラーが発生しました。メール窓口よりご連絡ください。";
-          formError.hidden = false;
-        }
-        return;
+      if (formConfirm && formConfirmList && formInputs) {
+        renderInquiryPreview(formConfirmList, pendingSubmission);
+        formInputs.hidden = true;
+        formSuccess.hidden = true;
+        formConfirm.hidden = false;
       }
-
-      showSuccess(
-        `以下の内容を受け付けました（現在は試作品プレビューのため実際には送信されていません）。\n\n${lastInquiryText}`
-      );
     });
 
-    function showSuccess(text) {
+    function renderInquiryPreview(container, data) {
+      if (!container || !data) return;
+      const rows = [
+        ["お名前 / 貴社名", data.name],
+        ["メールアドレス", data.email],
+        ["ご依頼種別", data.type],
+        ["ご予算目安", data.budget],
+        ["ご希望納期", data.deadline],
+        ["実績公開の可否", data.portfolioPublish],
+        ["ご相談内容", data.message]
+      ];
+      container.innerHTML = "";
+      rows.forEach(([label, val]) => {
+        const item = document.createElement("div");
+        item.className = "form-confirm-item";
+        const dt = document.createElement("dt");
+        dt.textContent = label;
+        const dd = document.createElement("dd");
+        dd.textContent = val;
+        item.appendChild(dt);
+        item.appendChild(dd);
+        container.appendChild(item);
+      });
+    }
+
+    if (backToEditBtn) {
+      backToEditBtn.addEventListener("click", () => {
+        if (confirmError) confirmError.hidden = true;
+        if (formConfirm) formConfirm.hidden = true;
+        if (formInputs) formInputs.hidden = false;
+      });
+    }
+
+    if (confirmSendBtn) {
+      confirmSendBtn.addEventListener("click", async () => {
+        if (!pendingSubmission) return;
+        if (confirmError) confirmError.hidden = true;
+
+        if (config.contactFormEndpoint) {
+          confirmSendBtn.disabled = true;
+          confirmSendBtn.textContent = "送信中...";
+          if (backToEditBtn) backToEditBtn.disabled = true;
+
+          try {
+            const res = await fetch(config.contactFormEndpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json"
+              },
+              body: JSON.stringify(pendingSubmission)
+            });
+            if (!res.ok) throw new Error("送信に失敗しました");
+            const sentData = { ...pendingSubmission };
+            contactForm.reset();
+            pendingSubmission = null;
+            if (formConfirm) formConfirm.hidden = true;
+            showSuccess(
+              "ご相談内容を送信しました。折り返しご連絡いたしますので、しばらくお待ちください。",
+              sentData
+            );
+          } catch (err) {
+            if (confirmError) {
+              confirmError.textContent = "送信中にエラーが発生しました。時間をおいて再度お試しいただくか、SNSのDM等よりご連絡ください。";
+              confirmError.hidden = false;
+            }
+          } finally {
+            confirmSendBtn.disabled = false;
+            confirmSendBtn.textContent = "この内容で送信する";
+            if (backToEditBtn) backToEditBtn.disabled = false;
+          }
+          return;
+        }
+
+        const previewData = { ...pendingSubmission };
+        if (formConfirm) formConfirm.hidden = true;
+        showSuccess(
+          "送信先（contactFormEndpoint）が未設定のため、メールは送信されていません。",
+          previewData
+        );
+      });
+    }
+
+    function showSuccess(text, data) {
       formSuccessText.textContent = text;
+      renderInquiryPreview(formSuccessPreview, data);
       formSuccess.hidden = false;
     }
 
@@ -566,7 +587,10 @@
     if (resetFormBtn) {
       resetFormBtn.addEventListener("click", () => {
         contactForm.reset();
+        pendingSubmission = null;
         formSuccess.hidden = true;
+        if (formConfirm) formConfirm.hidden = true;
+        if (formInputs) formInputs.hidden = false;
       });
     }
   }
